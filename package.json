@@ -2,12 +2,18 @@
   "name": "nextn",
   "version": "0.1.0",
   "private": true,
+  "description": "Exam management app (Next.js + Firebase + Electron)",
+  "author": "Your Name <you@example.com>",
   "scripts": {
     "dev": "next dev --turbopack -p 9002",
+    "dev:electron": "concurrently \"next dev -p 9002\" \"wait-on http://localhost:9002 && electron .\"",
     "genkit:dev": "genkit start -- tsx src/ai/dev.ts",
     "genkit:watch": "genkit start -- tsx --watch src/ai/dev.ts",
-    "build": "NODE_ENV=production next build",
+    "build": "next build",
+    "build:web": "next build",
+    "dist": "npm run build:web && electron-builder",
     "start": "next start",
+    "start:electron": "electron .",
     "lint": "next lint",
     "typecheck": "tsc --noEmit"
   },
@@ -68,6 +74,35 @@
     "genkit-cli": "^1.20.0",
     "postcss": "^8",
     "tailwindcss": "^3.4.1",
-    "typescript": "^5"
+    "typescript": "^5",
+    "electron": "^31.3.0",
+    "electron-builder": "^24.13.3",
+    "concurrently": "^8.2.2",
+    "wait-on": "^7.2.0"
+  },
+  "main": "electron/main.js",
+  "build": {
+    "appId": "com.mruh.exam",
+    "productName": "MruhExam",
+    "asar": false,
+    "files": [
+      "**/*",
+      "!**/*.map",
+      "!**/tsconfig.*",
+      "!**/.git/**",
+      "!**/node_modules/.cache/**",
+      "!**/src/ai/**"
+    ],
+    "directories": { "buildResources": "build" },
+    "win": {
+      "target": [ { "target": "nsis", "arch": ["x64"] } ],
+      "artifactName": "MruhExam-${version}-win.${ext}"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "allowElevation": false,
+      "allowToChangeInstallationDirectory": false
+    }
   }
 }
